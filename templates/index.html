@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Enterprise AI Retention Platform To Predict Customer Churn</title>
+    
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <!-- Premium Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #060b13;
+            --neon-cyan: #00e5ff;
+            --neon-blue: #2979ff;
+            --glass-bg: rgba(13, 22, 37, 0.65);
+            --glass-border: rgba(0, 229, 255, 0.15);
+            --danger-glow: #ff1744;
+            --success-glow: #00e676;
+            --text-main: #e2e8f0;
+        }
+
+        body {
+            margin: 0; padding: 0; 
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            /* Futuristic Grid Background */
+            background-image: 
+                linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                radial-gradient(circle at 50% 0%, rgba(41, 121, 255, 0.15), transparent 50%);
+            background-size: 40px 40px, 40px 40px, 100% 100%;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ----- GLASSMORPHISM CARDS ----- */
+        .cyber-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            height: 100%;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-card:hover {
+            border-color: rgba(0, 229, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 229, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Top glowing accent line on cards */
+        .cyber-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+            opacity: 0.5;
+        }
+
+        .card-header-cyber {
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 18px 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ----- FORM INPUTS ----- */
+        .form-label { font-size: 0.85rem; color: #94a3b8; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+        
+        .cyber-input, .cyber-select {
+            background: rgba(0, 0, 0, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #ffffff !important;
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+        
+        .cyber-input:focus, .cyber-select:focus {
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2) !important;
+            border-color: var(--neon-cyan) !important;
+            outline: none;
+        }
+
+        .cyber-input::placeholder { color: rgba(255, 255, 255, 0.4) !important; }
+        option { background: #0a111f; color: white; }
+
+        /* Custom Toggle Switches */
+        .form-check-input {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            height: 1.2rem; width: 2.2rem !important;
+            cursor: pointer;
+        }
+        .form-check-input:checked {
+            background-color: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+        .form-check-label { cursor: pointer; user-select: none; font-size: 0.9rem; margin-top: 2px; }
+
+        /* ----- BUTTONS ----- */
+        .btn-cyber {
+            background: linear-gradient(90deg, #0052d4, #4364f7, #6fb1fc);
+            border: none; color: white; padding: 14px 40px;
+            border-radius: 30px; font-weight: 700; letter-spacing: 1.5px;
+            font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(67, 100, 247, 0.4);
+            transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+            width: 100%; max-width: 450px;
+        }
+        .btn-cyber:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 25px rgba(67, 100, 247, 0.6);
+            color: white;
+        }
+        .btn-cyber:active { transform: scale(0.98); }
+
+        /* ----- DASHBOARD METRICS ----- */
+        .metric-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .metric-box:hover { background: rgba(0, 229, 255, 0.05); border-color: rgba(0, 229, 255, 0.3); }
+        .metric-title { font-size: 0.85rem; text-transform: uppercase; color: #94a3b8; letter-spacing: 1px; font-weight: 600; margin-bottom: 5px; }
+        .metric-value { font-family: 'Rajdhani', sans-serif; font-size: 2.8rem; font-weight: 700; line-height: 1.1; }
+        
+        .text-cyan { color: var(--neon-cyan) !important; text-shadow: 0 0 15px rgba(0, 229, 255, 0.4); }
+        .text-danger-glow { color: var(--danger-glow) !important; text-shadow: 0 0 15px rgba(255, 23, 68, 0.4); }
+        .text-success-glow { color: var(--success-glow) !important; text-shadow: 0 0 15px rgba(0, 230, 118, 0.4); }
+
+        /* ----- PROTOCOL LISTS ----- */
+        .protocol-item {
+            background: rgba(0, 229, 255, 0.03);
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            transition: background 0.2s;
+        }
+        .protocol-item:hover { background: rgba(0, 229, 255, 0.08); }
+        .protocol-icon { color: var(--neon-cyan); margin-right: 12px; font-size: 1.2rem; }
+
+        /* ----- UTILS ----- */
+        .chart-scroll-wrapper { overflow-x: auto; padding-bottom: 10px; }
+        .chart-scroll-wrapper img { min-width: 800px; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { height: 8px; width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.6); }
+        
+        input[type=number]::-webkit-inner-spin-button { filter: invert(1); }
+    </style>
+</head>
+<body>
+
+<div class="container py-4 py-md-5">
+    
+    <!-- HEADER -->
+    <div class="text-center mb-5 border-bottom border-secondary border-opacity-25 pb-4">
+        <h1 class="display-5 fw-bold text-white mb-3" style="letter-spacing: 1px;">
+            <!-- Changed me-2 to me-4 to add a nice wide gap -->
+            <i class="bi bi-graph-up-arrow text-accent me-4"></i>RetainIQ AI
+        </h1>
+        <!-- Changed text-muted to text-light opacity-75 for high visibility -->
+        <p class="text-light opacity-75" style="letter-spacing: 1.5px; text-transform: uppercase; font-size: 0.95rem; font-weight: 500;">
+            Predictive Customer Intelligence Platform
+        </p>
+    </div>
+
+    <!-- MAIN INPUT FORM -->
+    <form action="{{ url_for('predict') }}" method="post" id="predictionForm">
+        <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+            
+            <!-- Demographics -->
+            <div class="col">
+                <div class="cyber-card">
+                    <div class="card-header-cyber"><i class="bi bi-person-bounding-box"></i> Demographics</div>
+                    <div class="card-body p-4">
+                        <div class="mb-4">
+                            <label class="form-label">Client Gender</label>
+                            <select class="form-select cyber-select" name="gender">
+                                <option value="0">Male</option>
+                                <option value="1">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="SeniorCitizen" id="sc" value="1">
+                            <label class="form-check-label" for="sc">Senior Citizen</label>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="Partner" id="prt" value="1">
+                            <label class="form-check-label" for="prt">Has Partner</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="Dependents" id="dep" value="1">
+                            <label class="form-check-label" for="dep">Has Dependents</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services -->
+            <div class="col">
+                <div class="cyber-card">
+                    <div class="card-header-cyber"><i class="bi bi-router"></i> Active Services</div>
+                    <div class="card-body p-4">
+                        <div class="mb-4">
+                            <label class="form-label">Internet Protocol</label>
+                            <select class="form-select cyber-select" name="InternetService">
+                                <option value="0">No Internet</option>
+                                <option value="1">DSL Connection</option>
+                                <option value="2">Fiber Optic</option>
+                            </select>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="PhoneService" value="1"><label class="form-check-label small">Phone</label></div>
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="MultipleLines" value="1"><label class="form-check-label small">Multi-Line</label></div>
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="OnlineSecurity" value="1"><label class="form-check-label small">Security</label></div>
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="OnlineBackup" value="1"><label class="form-check-label small">Backup</label></div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="DeviceProtection" value="1"><label class="form-check-label small">Protect</label></div>
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="TechSupport" value="1"><label class="form-check-label small">Support</label></div>
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="StreamingTV" value="1"><label class="form-check-label small">Stream TV</label></div>
+                                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="StreamingMovies" value="1"><label class="form-check-label small">Movies</label></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account -->
+            <div class="col">
+                <div class="cyber-card">
+                    <div class="card-header-cyber"><i class="bi bi-wallet2"></i> Financial Data</div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label">Contract Lifecycle</label>
+                            <select class="form-select cyber-select" name="Contract">
+                                <option value="0">Month-to-Month</option>
+                                <option value="1">One-Year Fixed</option>
+                                <option value="2">Two-Year Fixed</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Payment Gateway</label>
+                            <select class="form-select cyber-select" name="PaymentMethod">
+                                <option value="0">Bank Transfer (Auto)</option>
+                                <option value="1">Credit Card (Auto)</option>
+                                <option value="2">Electronic Check</option>
+                                <option value="3">Mailed Check</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" name="PaperlessBilling" id="pb" value="1">
+                            <label class="form-check-label" for="pb">Paperless Billing</label>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">MRR ($)</label>
+                                <input type="number" step="0.01" class="form-control cyber-input" name="MonthlyCharges" placeholder="Monthly" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Tenure (Mos)</label>
+                                <input type="number" class="form-control cyber-input" name="Tenure" placeholder="Months" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn-cyber" id="submitBtn">
+                <span id="btnText"><i class="bi bi-cpu"></i> Initialize AI Analysis</span>
+                <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+            </button>
+        </div>
+    </form>
+
+    <!-- NEW RESULTS DASHBOARD -->
+    {% if cltv %}
+    <div id="resultsSection">
+        <hr class="border-secondary my-5 opacity-25">
+        
+        <!-- Top Metrics Banner -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="metric-box">
+                    <i class="bi bi-exclamation-triangle position-absolute top-0 end-0 mt-3 me-3 fs-5 text-secondary"></i>
+                    <div class="metric-title">Churn Probability</div>
+                    <div class="metric-value {% if prob > 50 %}text-danger-glow{% else %}text-cyan{% endif %}">{{ prob }}%</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-box">
+                    <i class="bi bi-gem position-absolute top-0 end-0 mt-3 me-3 fs-5 text-secondary"></i>
+                    <div class="metric-title">Projected CLTV</div>
+                    <div class="metric-value text-success-glow">${{ '{:,.2f}'.format(cltv) }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="metric-box">
+                    <i class="bi bi-graph-down-arrow position-absolute top-0 end-0 mt-3 me-3 fs-5 text-secondary"></i>
+                    <div class="metric-title">Revenue At Risk</div>
+                    <div class="metric-value {% if prob > 50 %}text-danger-glow{% else %}text-warning{% endif %}">${{ '{:,.2f}'.format(revenue_risk) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actionable Insights & AI Protocol -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-5">
+                <div class="cyber-card">
+                    <div class="card-header-cyber text-warning" style="color: #ffc107 !important; border-color: rgba(255, 193, 7, 0.2);">
+                        <i class="bi bi-lightning-charge"></i> Predictive Strategy
+                    </div>
+                    <div class="card-body p-4 d-flex align-items-center">
+                        <p class="fs-5 mb-0 fw-light text-white" style="line-height: 1.6;">{{ what_if_text }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="cyber-card">
+                    <div class="card-header-cyber text-success" style="color: #00e676 !important; border-color: rgba(0, 230, 118, 0.2);">
+                        <i class="bi bi-headset"></i> Agent Action Protocol
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="text-white mb-0" style="font-family: 'Rajdhani', sans-serif;">System Directive:</h5>
+                            <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">{{ strategy }}</span>
+                        </div>
+                        
+                        <div class="p-3 mb-4 rounded" style="background: rgba(0, 230, 118, 0.05); border-left: 4px solid #00e676;">
+                            <strong class="text-success-glow" style="letter-spacing: 1px; font-size: 0.85rem; text-transform: uppercase;">Approved Retention Incentive:</strong><br>
+                            <span class="text-white fs-5 fw-600">{{ offer }}</span>
+                        </div>
+                        
+                        <strong class="text-cyan mb-3 d-block" style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Live Call Script / Objectives:</strong>
+                        <div>
+                            {% for point in talking_points %}
+                                <div class="protocol-item">
+                                    <i class="bi bi-check-circle-fill protocol-icon"></i>
+                                    <span class="text-white" style="font-size: 1rem; line-height: 1.5;">{{ point }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Explainability Charts -->
+        <div class="cyber-card p-0 mt-4">
+            <div class="card-header-cyber justify-content-center"><i class="bi bi-diagram-3"></i> AI Model Explainability</div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row align-items-center justify-content-center mb-5">
+                    <div class="col-md-6 text-center">
+                        <img src="data:image/png;base64,{{url_1}}" class="img-fluid rounded" alt="Gauge" style="filter: drop-shadow(0 0 20px rgba(255,255,255,0.05));">
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-12 text-center">
+                        <p class="text-muted fw-bold mb-3" style="letter-spacing: 1px; text-transform: uppercase;">SHAP Feature Importance Analysis</p>
+                        <div class="chart-scroll-wrapper rounded" style="background: white; padding: 10px; border: 1px solid var(--glass-border);">
+                            <!-- The SHAP image has a white background natively, so we give it a white container so it doesn't look broken -->
+                            <img src="data:image/png;base64,{{url_2}}" class="img-fluid w-100" style="min-width: 800px;" alt="SHAP Values">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Smooth scroll to results if they exist
+        window.onload = function() {
+            const results = document.getElementById('resultsSection');
+            if(results) {
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+    </script>
+    {% endif %}
+</div>
+
+<!-- Simple JS for Button Loading Animation -->
+<script>
+    document.getElementById('predictionForm').addEventListener('submit', function() {
+        const btn = document.getElementById('submitBtn');
+        const text = document.getElementById('btnText');
+        const spinner = document.getElementById('btnSpinner');
+        
+        btn.classList.add('disabled');
+        text.innerHTML = 'Processing Neural Network...';
+        spinner.classList.remove('d-none');
+    });
+</script>
+
+</body>
+</html>
